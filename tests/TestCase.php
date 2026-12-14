@@ -21,7 +21,6 @@ use JeffersonGoncalves\Filament\Autentique\Tests\Fixtures\TestPanelProvider;
 use JeffersonGoncalves\PestPluginDatabaseMigrations\LoadsPackageMigrations;
 use Livewire\LivewireServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
-use RyanChandler\BladeCaptureDirective\BladeCaptureDirectiveServiceProvider;
 
 abstract class TestCase extends Orchestra
 {
@@ -30,10 +29,8 @@ abstract class TestCase extends Orchestra
     protected function getPackageProviders($app): array
     {
         // Version-specific providers: Filament 4+ ships the form/schema test helpers in the Schemas provider;
-        // Filament 3 views need the @capture directive provider.
         $versionSpecific = array_values(array_filter([
             SchemasServiceProvider::class,
-            BladeCaptureDirectiveServiceProvider::class,
         ], 'class_exists'));
 
         return [

@@ -14,6 +14,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use JeffersonGoncalves\Autentique\Models\Document;
 use JeffersonGoncalves\Filament\Autentique\AutentiquePlugin;
 use JeffersonGoncalves\Filament\Autentique\Resources\DocumentResource\DocumentActions;
@@ -46,10 +47,10 @@ class DocumentResource extends Resource
         return __('filament-autentique::autentique.document.plural_label');
     }
 
-    public static function canCreate(): bool
+    public static function getCreateAuthorizationResponse(): Response
     {
         // Documents are sent with the "Send document" action (queued upload), not a create form.
-        return false;
+        return Response::deny();
     }
 
     public static function infolist(Schema $schema): Schema
