@@ -1,6 +1,7 @@
 <?php
 
 use Filament\Actions\DeleteAction;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Repeater;
 use Illuminate\Foundation\Auth\User;
@@ -61,7 +62,7 @@ it('queues the upload from the send action', function () {
                 ['email' => null, 'name' => 'Witness', 'action' => 'SIGN_AS_A_WITNESS'],
             ],
         ])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     $undoRepeaterFake();
 
@@ -82,7 +83,7 @@ it('requires an email or a name for each signer', function () {
             'file' => UploadedFile::fake()->create('contract.pdf', 10, 'application/pdf'),
             'signers' => [['email' => null, 'name' => null, 'action' => 'SIGN']],
         ])
-        ->assertHasActionErrors(['signers.0.email' => 'required_without']);
+        ->assertHasFormErrors(['signers.0.email' => 'required_without']);
 
     $undoRepeaterFake();
 
@@ -124,8 +125,7 @@ it('resends and creates links for open signatures', function () {
     $open = Signature::query()->where('public_id', 'sig-2')->firstOrFail();
 
     Livewire::test(SignaturesRelationManager::class, ['ownerRecord' => $this->document, 'pageClass' => ViewDocument::class])
-        ->assertCanSeeTableRecords($this->document->signatures)
-        ->assertTableActionHidden('resend', Signature::query()->where('public_id', 'sig-1')->firstOrFail())
+        ->assertCanSeeTableRecords($this->document->signatures)->assertActionHidden(TestAction::make('resend')->table(Signature::query()->where('public_id', 'sig-1')->firstOrFail()))
         ->callTableAction('resend', $open)
         ->callTableAction('createLink', $open);
 
